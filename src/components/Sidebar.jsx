@@ -12,6 +12,7 @@ import {
   Calendar,
   RotateCcw
 } from 'lucide-react';
+import { useApi } from '../api';
 
 export default function Sidebar({ activeTab, setActiveTab, onResetOnboarding }) {
   const menuItems = [
@@ -24,6 +25,9 @@ export default function Sidebar({ activeTab, setActiveTab, onResetOnboarding }) 
     { id: 'compare', label: 'Company Battle', icon: Building2 },
     { id: 'advisor', label: 'AI Career Advisor', icon: Bot },
   ];
+
+  const status = useApi('/status');
+  const last = status.data?.lastIngestedAt;
 
   return (
     <aside className="sidebar">
@@ -46,9 +50,6 @@ export default function Sidebar({ activeTab, setActiveTab, onResetOnboarding }) 
             >
               <Icon size={18} className="nav-icon" />
               <span>{item.label}</span>
-              {item.id === 'roadmap' && (
-                <span className="nav-badge animate-pulse">New</span>
-              )}
             </button>
           );
         })}
@@ -56,16 +57,16 @@ export default function Sidebar({ activeTab, setActiveTab, onResetOnboarding }) 
 
       <div className="sidebar-footer">
         <div className="status-header">
-          <div className="status-dot animate-pulse"></div>
-          <span>Platform Live</span>
+          <div className="status-dot" style={status.error ? { background: 'var(--danger)', boxShadow: 'none' } : undefined} />
+          <span>{status.error ? 'Server unreachable' : status.loading ? 'Connecting…' : 'Connected'}</span>
         </div>
         <div className="stat-row">
-          <TrendingUp size={12} className="text-gradient" />
-          <span>JDs Parsed: <strong>Live DB</strong></span>
+          <TrendingUp size={12} />
+          <span>Postings: <strong>{status.data?.totalJobs ?? '—'}</strong></span>
         </div>
         <div className="stat-row">
           <Calendar size={12} />
-          <span>Sync Status: <strong>Active</strong></span>
+          <span>Updated: <strong>{last ? new Date(last).toLocaleDateString() : '—'}</strong></span>
         </div>
         <button 
           onClick={onResetOnboarding}
@@ -73,7 +74,7 @@ export default function Sidebar({ activeTab, setActiveTab, onResetOnboarding }) 
           style={{ width: '100%', padding: '0.5rem', fontSize: '0.75rem', marginTop: '0.5rem', display: 'flex', gap: '0.35rem', alignItems: 'center', justifyContent: 'center' }}
         >
           <RotateCcw size={12} />
-          <span>Reset Profile Filter</span>
+          <span>Change profile</span>
         </button>
       </div>
     </aside>
