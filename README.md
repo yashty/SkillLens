@@ -62,7 +62,7 @@ Server settings are documented in `server/.env.example` and validated at startup
 - Back up the Postgres volume.
 - Rate limits are held in memory, so they are per API instance.
 - Add error tracking and uptime monitoring.
-- Resume text is sent to the API (not stored) and kept in the browser's local storage. Advisor questions
+- PDF and text files are read in the browser. Resume text is sent to the API (not stored) and kept in the browser's local storage. Advisor questions
   and missing-skill names go to Google when `GEMINI_API_KEY` is set. Publish a privacy notice saying so.
 
 ### Upgrading from the earlier prototype

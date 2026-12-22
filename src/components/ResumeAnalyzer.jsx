@@ -8,19 +8,39 @@ const SAMPLES = {
   fullstack: 'Sample Person - Fullstack Developer\n\nSKILLS\nReact, Node.js, Express, MongoDB, Git\n\nEXPERIENCE\n- Built React apps and the APIs behind them.',
 };
 const MAX_LENGTH = 50000;
+const MAX_FILE_BYTES = 5 * 1024 * 1024;
+
+async function fileToText(file) {
+  if (file.size > MAX_FILE_BYTES) throw new Error('That file is larger than 5 MB.');
+  if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
+    const { pdfToText } = await import('../pdf');
+    const text = await pdfToText(file).catch(() => {
+      throw new Error('Could not read that PDF. It may be damaged or password protected.');
+    });
+    if (!text) throw new Error('No text found in that PDF. Scanned pages are images, so paste the text instead.');
+    return text;
+  }
+  if (/\.(txt|md)$/i.test(file.name) || file.type.startsWith('text/')) return file.text();
+  throw new Error('Use a PDF or plain text file, or paste the text from your document.');
+}
 
 export default function ResumeAnalyzer({ filters, resumeText, setResumeText, analysis, setAnalysis }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  const [reading, setReading] = useState(false);
 
   const readFile = async (file) => {
     if (!file) return;
-    if (!/\.(txt|md)$/i.test(file.name) && !file.type.startsWith('text/')) {
-      setError('Only plain text files are supported. Copy the text out of a PDF or Word file and paste it here.');
-      return;
-    }
     setError(null);
-    setResumeText((await file.text()).slice(0, MAX_LENGTH));
+    setReading(true);
+    try {
+      setResumeText((await fileToText(file)).slice(0, MAX_LENGTH));
+      setAnalysis(null);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setReading(false);
+    }
   };
 
   const analyze = async () => {
@@ -49,7 +69,21 @@ export default function ResumeAnalyzer({ filters, resumeText, setResumeText, ana
       >
         <Upload size={32} style={{ color: 'var(--primary)' }} />
         <h3>Analyze your resume match</h3>
-        <p>Paste your resume text or drop a .txt file. It is sent to the server to be matched and is not stored there.</p>
+        <p>Upload or drop a PDF or text file, or paste the text. Files are read in your browser. Only the text is sent
+          to the server to be matched, and it is not stored there.</p>
+        <label className="btn btn-secondary file-button">
+          {reading ? 'Reading file…' : 'Choose PDF or text file'}
+          <input
+            type="file"
+            className="visually-hidden"
+            accept=".pdf,.txt,.md,application/pdf,text/plain"
+            disabled={reading}
+            onChange={(e) => {
+              readFile(e.target.files[0]);
+              e.target.value = '';
+            }}
+          />
+        </label>
         <textarea
           aria-label="Resume text"
           className="text-input resume-input"
@@ -70,7 +104,7 @@ export default function ResumeAnalyzer({ filters, resumeText, setResumeText, ana
           >
             Clear
           </button>
-          <button className="btn btn-primary" onClick={analyze} disabled={busy || !resumeText.trim()}>
+          <button className="btn btn-primary" onClick={analyze} disabled={busy || reading || !resumeText.trim()}>
             {busy ? 'Analyzing…' : 'Analyze resume gaps'}
           </button>
         </div>
