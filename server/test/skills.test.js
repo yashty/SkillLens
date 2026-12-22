@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { extractSkills, extractExperience, matchResume, canonicalSkill } from '../src/lib/skills.js';
-import { htmlToText, classifyRole, classifyLocation, fetchBoard } from '../src/lib/greenhouse.js';
+import { htmlToText, classifyRole, classifyLocation, fetchBoard, inferRole } from '../src/lib/greenhouse.js';
 import { loadConfig } from '../src/config.js';
 
 const names = (text) => extractSkills(text).map((s) => s.name);
@@ -41,6 +41,16 @@ test('parses Greenhouse data', () => {
     assert.equal(classifyLocation(us).region, 'US', us);
   }
   assert.equal(classifyLocation('Toronto, Ontario, Canada').region, 'Other');
+});
+
+test('infers a role for generic titles only when the description is clear', () => {
+  const title = 'Software Engineer - Platform';
+  assert.equal(inferRole(title, 'Go and PostgreSQL'), 'backend');
+  assert.equal(inferRole(title, 'React with Redux'), 'frontend');
+  assert.equal(inferRole(title, 'React, Python and Redis'), 'fullstack');
+  assert.equal(inferRole(title, 'Kubernetes and AWS'), null);
+  assert.equal(inferRole('Software Engineer - Machine Learning', 'Python and Go'), null);
+  assert.equal(inferRole('Support Engineer', 'Python and Go'), null);
 });
 
 test('a failing board throws instead of returning made-up jobs', async () => {

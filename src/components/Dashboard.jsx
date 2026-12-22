@@ -67,6 +67,7 @@ export default function Dashboard({ filters }) {
               <div key={job.id} className="list-item">
                 <strong>{job.company}</strong>
                 <span>{job.title}</span>
+                {job.roleInferred && <small className="eyebrow">Role inferred from description</small>}
                 <a href={job.url} target="_blank" rel="noopener noreferrer">
                   <LinkIcon size={10} /> View original posting
                 </a>

@@ -4,8 +4,9 @@ Shows which skills developer job postings ask for, and where a resume has gaps.
 
 ## What the data is
 
-- Postings come from public Greenhouse job boards (`GREENHOUSE_BOARDS`). Only titles naming
-  backend, frontend or full-stack engineering are collected, so a few boards give a small sample.
+- Postings come from public Greenhouse job boards (`GREENHOUSE_BOARDS`). Titles naming backend,
+  frontend or full-stack engineering are taken at their word. For a plain "Software Engineer" title the
+  role is inferred from the skills in the description (and marked as inferred); unclear ones are skipped.
 - Demand, the skill graph and company stacks are computed from those postings. Postings not seen for
   `JOB_MAX_AGE_DAYS` (30) drop out.
 - Project ideas and interview questions are hand-written (`server/migrations/003_curated_content.sql`).

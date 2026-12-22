@@ -62,7 +62,8 @@ export function apiRouter({ config, pool, queue, ai, logger, fetchImpl }) {
 
   router.get('/jobs', async (req, res) => {
     const { rows } = await pool.query(
-      `SELECT id, company, title, location, url, last_seen_at AS "lastSeenAt"
+      `SELECT id, company, title, location, url, last_seen_at AS "lastSeenAt",
+              role_inferred AS "roleInferred"
        FROM jobs WHERE role_type = $1 AND last_seen_at > now() - make_interval(days => $2)
        ORDER BY last_seen_at DESC, id DESC LIMIT 5`,
       [role.parse(req.query.role), maxAge],
