@@ -21,7 +21,7 @@ const schema = z.object({
   ADMIN_TOKEN: z.preprocess(emptyToUndefined, z.string().min(16, 'must be at least 16 characters').optional()),
   GEMINI_API_KEY: optionalString,
   GEMINI_MODEL: z.string().default('gemini-3.8-flash'),
-  GREENHOUSE_BOARDS: z.string().default('vercel,figma,hashicorp'),
+  GREENHOUSE_BOARDS: z.string().default('vercel,figma,gitlab,stripe,databricks,okta,grafanalabs,coinbase,reddit'),
   SCRAPE_CRON: z.string().default('17 */6 * * *'),
   JOB_MAX_AGE_DAYS: z.coerce.number().int().positive().default(30),
 });

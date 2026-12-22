@@ -12,7 +12,7 @@ x-server: &server
     ADMIN_TOKEN: ${ADMIN_TOKEN:-}
     GEMINI_API_KEY: ${GEMINI_API_KEY:-}
     GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.8-flash}
-    GREENHOUSE_BOARDS: ${GREENHOUSE_BOARDS:-vercel,figma,hashicorp}
+    GREENHOUSE_BOARDS: ${GREENHOUSE_BOARDS:-vercel,figma,gitlab,stripe,databricks,okta,grafanalabs,coinbase,reddit}
 
 services:
   db:

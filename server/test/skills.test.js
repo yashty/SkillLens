@@ -37,6 +37,10 @@ test('parses Greenhouse data', () => {
   assert.equal(classifyRole('Account Executive'), null);
   assert.deepEqual(classifyLocation('Remote, US'), { region: 'US', isRemote: true });
   assert.deepEqual(classifyLocation('Bengaluru, India'), { region: 'India', isRemote: false });
+  for (const us of ['Mountain View, California', 'Bellevue, Washington', 'NYC, Sea, SF, Tor']) {
+    assert.equal(classifyLocation(us).region, 'US', us);
+  }
+  assert.equal(classifyLocation('Toronto, Ontario, Canada').region, 'Other');
 });
 
 test('a failing board throws instead of returning made-up jobs', async () => {
