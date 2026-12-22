@@ -45,6 +45,17 @@ test('corrupt saved state does not break the app', () => {
   expect(screen.getByRole('button', { name: /show market insights/i })).toBeTruthy();
 });
 
+test('the privacy page deletes stored resume text', async () => {
+  localStorage.setItem('skilllens_onboarded_v2', 'true');
+  localStorage.setItem('skilllens_resume', '"my resume"');
+  window.location.hash = '#privacy';
+  mockApi();
+  render(<App />);
+  fireEvent.click(screen.getByRole('button', { name: /delete my data/i }));
+  expect(localStorage.getItem('skilllens_resume')).toBeNull();
+  window.location.hash = '';
+});
+
 test('a fully ticked roadmap week renders', async () => {
   localStorage.setItem('skilllens_onboarded_v2', 'true');
   localStorage.setItem('skilllens_tab', '"roadmap"');

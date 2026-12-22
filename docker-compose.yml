@@ -65,7 +65,11 @@ services:
       redis: { condition: service_healthy }
 
   web:
-    build: .
+    build:
+      context: .
+      args:
+        VITE_OPERATOR_NAME: ${OPERATOR_NAME:-}
+        VITE_PRIVACY_CONTACT: ${PRIVACY_CONTACT:-}
     restart: unless-stopped
     ports:
       - "${WEB_PORT:-8080}:80"

@@ -513,3 +513,8 @@ p {
 
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .file-button:focus-within { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+a { color: var(--primary); }
+.page-footer { text-align: center; font-size: 0.8rem; }
+.legal { width: 100%; max-width: 720px; display: flex; flex-direction: column; gap: 0.75rem; align-items: flex-start; }
+.legal h3 { margin-top: 1rem; }

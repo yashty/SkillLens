@@ -70,7 +70,7 @@ export default function ResumeAnalyzer({ filters, resumeText, setResumeText, ana
         <Upload size={32} style={{ color: 'var(--primary)' }} />
         <h3>Analyze your resume match</h3>
         <p>Upload or drop a PDF or text file, or paste the text. Files are read in your browser. Only the text is sent
-          to the server to be matched, and it is not stored there.</p>
+          to the server to be matched, and it is not stored there. <a href="#privacy">Privacy</a></p>
         <label className="btn btn-secondary file-button">
           {reading ? 'Reading file…' : 'Choose PDF or text file'}
           <input

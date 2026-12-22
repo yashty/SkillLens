@@ -53,6 +53,7 @@ export default function Onboarding({ initial, onComplete }) {
             <span>Show market insights</span>
             <ArrowRight size={18} />
           </button>
+          <p className="page-footer"><a href="#privacy">Privacy</a></p>
         </form>
       </div>
     </div>

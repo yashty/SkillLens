@@ -13,6 +13,8 @@ import FilterSelect from './components/FilterSelect';
 import { ROLES, EXPERIENCE, LOCATIONS, DEFAULT_FILTERS, validFilters } from './filters';
 import { useStoredState } from './storage';
 import './App.css';
+import Privacy from './components/Privacy';
+import { useSyncExternalStore } from 'react';
 
 const TABS = {
   dashboard: Dashboard,
@@ -25,7 +27,18 @@ const TABS = {
   advisor: CareerAdvisor,
 };
 
+const onHashChange = (notify) => {
+  window.addEventListener('hashchange', notify);
+  return () => window.removeEventListener('hashchange', notify);
+};
+
 export default function App() {
+  const hash = useSyncExternalStore(onHashChange, () => window.location.hash);
+  // Separate component, so that leaving the page re-reads storage the visitor may have cleared.
+  return hash === '#privacy' ? <Privacy /> : <Main />;
+}
+
+function Main() {
   const [activeTab, setActiveTab] = useStoredState('skilllens_tab', 'dashboard', (t) => t in TABS);
   const [onboarded, setOnboarded] = useStoredState('skilllens_onboarded_v2', false);
   const [filters, setFilters] = useStoredState('skilllens_filters_v2', DEFAULT_FILTERS, validFilters);
@@ -77,6 +90,8 @@ export default function App() {
             />
           </ErrorBoundary>
         </section>
+
+        <footer className="page-footer"><a href="#privacy">Privacy</a></footer>
       </main>
     </div>
   );

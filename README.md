@@ -63,7 +63,9 @@ Server settings are documented in `server/.env.example` and validated at startup
 - Rate limits are held in memory, so they are per API instance.
 - Add error tracking and uptime monitoring.
 - PDF and text files are read in the browser. Resume text is sent to the API (not stored) and kept in the browser's local storage. Advisor questions
-  and missing-skill names go to Google when `GEMINI_API_KEY` is set. Publish a privacy notice saying so.
+  and missing-skill names go to Google when `GEMINI_API_KEY` is set. The privacy page (`#privacy`) says so: set
+  `OPERATOR_NAME` and `PRIVACY_CONTACT`, have the wording reviewed for your jurisdiction, and keep it in
+  step with the code and your log retention.
 
 ### Upgrading from the earlier prototype
 
