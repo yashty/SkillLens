@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { fetchBoard, classifyLocation } from './greenhouse.js';
-import { extractSkills, extractExperience, canonicalSkill } from './skills.js';
+import { extractSkills, extractExperience, canonicalSkill, SKILLS_VERSION } from './skills.js';
 
 /** Queues every relevant posting. A failing board is logged and skipped, never faked. */
 export async function enqueueBoards({ config, queue, logger, fetchImpl }) {
@@ -42,7 +42,7 @@ export async function saveJob(job, { pool, ai, logger }) {
   const inferred = Boolean(job.roleInferred);
   // Classification is part of the hash so that rule changes reach stored rows.
   const hash = createHash('sha256')
-    .update([job.title, job.location, job.roleType, inferred, region, isRemote, job.rawText].join('\n'))
+    .update([SKILLS_VERSION, job.title, job.location, job.roleType, inferred, region, isRemote, job.rawText].join('\n'))
     .digest('hex');
 
   // Unchanged postings only need their timestamp refreshed (no repeat AI call).
@@ -53,7 +53,9 @@ export async function saveJob(job, { pool, ai, logger }) {
   if (unchanged.rowCount) return unchanged.rows[0].id;
 
   const { experience, skills } = await parsePosting(job.rawText, ai, logger);
-  const unique = new Map(skills.filter((s) => s.name).map((s) => [s.name, s]));
+  // An employer naming its own product ("Grafana" at Grafana Labs) is not a skill requirement.
+  const ownName = new RegExp(`\\b${job.company.split(' ')[0]}\\b`, 'i');
+  const unique = new Map(skills.filter((s) => s.name && !ownName.test(s.name)).map((s) => [s.name, s]));
 
   const client = await pool.connect();
   try {

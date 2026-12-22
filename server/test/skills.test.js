@@ -12,6 +12,12 @@ test('detects skills without matching ordinary English', () => {
   assert.deepEqual(names('JavaScript'), ['JavaScript']);
 });
 
+test('detects concepts and avoids look-alikes', () => {
+  assert.deepEqual(names('C++ and Scala for distributed systems with CI/CD'), ['C++', 'Scala', 'Distributed Systems', 'CI/CD']);
+  assert.deepEqual(names('Spring 2027 internship. The rest of the team will spark ideas swiftly.'), []);
+  assert.deepEqual(names('Java, Spring Boot and Apache Spark'), ['Java', 'Spring', 'Spark']);
+});
+
 test('canonicalises model output', () => {
   assert.equal(canonicalSkill('postgres').name, 'PostgreSQL');
   assert.equal(canonicalSkill('k8s').name, 'Kubernetes');

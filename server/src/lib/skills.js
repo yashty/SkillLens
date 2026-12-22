@@ -34,7 +34,39 @@ const SKILLS = [
   ['Cypress', 'Testing', /\bcypress\b/i],
   ['Vite', 'Build Tools', /\bvite\b/i],
   ['Webpack', 'Build Tools', /\bwebpack\b/i],
+  ['C++', 'Languages', /(?<!\w)C\+\+(?!\w)/],
+  ['Scala', 'Languages', /\bScala\b/],
+  ['Kotlin', 'Languages', /\bkotlin\b/i],
+  ['Swift', 'Languages', /\bSwift\b/],
+  ['SQL', 'Languages', /\bSQL\b/],
+  ['Rails', 'Frameworks', /\bRails\b/],
+  // "Spring" alone is usually the season.
+  ['Spring', 'Frameworks', /\bSpring (Boot|Framework|Cloud|MVC)\b|\bJava[/, ]+Spring\b/],
+  ['HTML', 'Web', /\bHTML5?\b/],
+  ['CSS', 'Web', /\bCSS3?\b/],
+  ['REST APIs', 'APIs', /\bRESTful\b|\bREST\b/],
+  ['OAuth', 'Security', /\boauth2?\b/i],
+  ['SAML', 'Security', /\bSAML\b/],
+  ['Distributed Systems', 'Concepts', /\bdistributed (systems?|computing)\b/i],
+  ['Microservices', 'Concepts', /\bmicro-?services?\b/i],
+  ['Observability', 'Concepts', /\bobservability\b/i],
+  ['CI/CD', 'DevOps', /\bCI\s?\/\s?CD\b|\bcontinuous (integration|delivery|deployment)\b/i],
+  ['Linux', 'DevOps', /\blinux\b/i],
+  ['Helm', 'DevOps', /\bHelm\b/],
+  ['Prometheus', 'Observability', /\bprometheus\b/i],
+  ['Grafana', 'Observability', /\bgrafana\b/i],
+  ['Datadog', 'Observability', /\bdatadog\b/i],
+  ['Elasticsearch', 'Databases', /\belastic ?search\b/i],
+  ['DynamoDB', 'Databases', /\bdynamo ?db\b/i],
+  ['Cassandra', 'Databases', /\bcassandra\b/i],
+  ['ClickHouse', 'Databases', /\bclickhouse\b/i],
+  ['BigQuery', 'Data', /\bbigquery\b/i],
+  ['Spark', 'Data', /\bApache Spark\b|\bSpark\b(?= *(,|\/|\)|SQL\b|Streaming\b|and\b|or\b))/],
+  ['Airflow', 'Data', /\bairflow\b/i],
 ];
+
+// Changes whenever the list does, so stored postings get re-read.
+export const SKILLS_VERSION = SKILLS.map(([name, , pattern]) => `${name}:${pattern}`).join('|');
 
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
