@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { 
   Compass, 
   CheckSquare, 
@@ -9,20 +9,23 @@ import {
   ChevronUp, 
   Award,
   Info,
-  ArrowRight
+  CheckCircle2
 } from 'lucide-react';
+import { useStoredState } from '../storage';
 
-export default function Roadmap({ filters, missingSkills, analyzed }) {
+export default function Roadmap({ filters, analysis }) {
+  const analyzed = Boolean(analysis);
+  const missingSkills = analysis?.missingSkills ?? [];
   // Determine weekly modules
   const getWeeklyModules = () => {
     // Standard roadmap if not analyzed
-    const skillsToLearn = analyzed && missingSkills.length > 0 
-      ? missingSkills 
-      : filters.role === 'backend' 
-        ? ['Docker', 'Redis', 'PostgreSQL', 'Kafka', 'AWS Cloud', 'Kubernetes']
+    const skillsToLearn = missingSkills.length > 0
+      ? missingSkills
+      : filters.role === 'backend'
+        ? ['Docker', 'Redis', 'PostgreSQL', 'Kafka', 'AWS', 'Kubernetes']
         : filters.role === 'frontend'
-          ? ['TypeScript', 'Next.js App Router', 'Zustand State', 'Jest & RTL', 'GraphQL Integration']
-          : ['TypeScript', 'PostgreSQL', 'Docker', 'AWS Cloud Integration', 'Redis Caching'];
+          ? ['TypeScript', 'Next.js', 'Zustand', 'Jest', 'GraphQL']
+          : ['TypeScript', 'PostgreSQL', 'Docker', 'AWS', 'Redis'];
 
     const tasksMap = {
       'Docker': [
@@ -45,7 +48,7 @@ export default function Roadmap({ filters, missingSkills, analyzed }) {
         'Configure a local Kafka broker using Docker and write consumer/producer event hooks in your codebase.',
         'Design an event-driven flow (e.g., placing an order triggers a notification and updates inventory async).'
       ],
-      'AWS Cloud': [
+      'AWS': [
         'Understand core cloud systems: virtual machines (EC2), containers (ECS), and object storage (S3).',
         'Configure AWS CLI IAM keys and credentials securely on your local environment.',
         'Deploy a containerized application to AWS ECS (Fargate) and configure routing load balancers.'
@@ -65,22 +68,22 @@ export default function Roadmap({ filters, missingSkills, analyzed }) {
         'Define interface signatures, unions, generics, and strict null/undefined checks.',
         'Convert an existing Javascript application module to TypeScript and resolve compiler errors.'
       ],
-      'Next.js App Router': [
+      'Next.js': [
         'Understand directory-based layouts, page files, loading states, and error boundary structures.',
         'Master React Server Components vs Client Components rendering paradigms.',
         'Implement Server Actions for form submissions and configure dynamic cache revalidation.'
       ],
-      'Zustand State': [
+      'Zustand': [
         'Create localized stores with actions, states, and selectors.',
         'Implement state persistence middleware saving user preferences to LocalStorage.',
         'Refactor complex React context hooks to Zustand selectors to optimize render times.'
       ],
-      'Jest & RTL': [
+      'Jest': [
         'Write unit tests verifying utilities and business algorithms.',
         'Mock external API requests and database queries using Jest mock functions.',
         'Use React Testing Library to query DOM states and fire user interaction events (user-event).'
       ],
-      'GraphQL Integration': [
+      'GraphQL': [
         'Write schema declarations, Queries, Mutations, and Resolver schemas.',
         'Integrate client libraries (Apollo Client or Urql) and configure query cache policies.',
         'Design optimized batch loaders (DataLoader pattern) to resolve N+1 database querying issues.'
@@ -104,7 +107,7 @@ export default function Roadmap({ filters, missingSkills, analyzed }) {
         { name: 'Kafka Getting Started', url: 'https://kafka.apache.org/quickstart' },
         { name: 'Event-driven Architectures guide', url: 'https://developer.confluent.io/learn/' }
       ],
-      'AWS Cloud': [
+      'AWS': [
         { name: 'AWS Fargate Deployments', url: 'https://aws.amazon.com/fargate/getting-started/' },
         { name: 'AWS Workshop Center', url: 'https://workshops.aws/' }
       ],
@@ -120,17 +123,17 @@ export default function Roadmap({ filters, missingSkills, analyzed }) {
         { name: 'TypeScript Handbook', url: 'https://www.typescriptlang.org/docs/handbook/intro.html' },
         { name: 'Total TypeScript tutorials', url: 'https://www.totaltypescript.com/' }
       ],
-      'Next.js App Router': [
+      'Next.js': [
         { name: 'Next.js Foundations', url: 'https://nextjs.org/learn' },
         { name: 'RSC Architecture Deepdive', url: 'https://react.dev/reference/react/use-server' }
       ],
-      'Zustand State': [
+      'Zustand': [
         { name: 'Zustand Documentation', url: 'https://zustand.docs.pmnd.rs/getting-started/introduction' }
       ],
-      'Jest & RTL': [
+      'Jest': [
         { name: 'Testing React Apps Guide', url: 'https://testing-library.com/docs/react-testing-library/intro/' }
       ],
-      'GraphQL Integration': [
+      'GraphQL': [
         { name: 'Introduction to GraphQL', url: 'https://graphql.org/learn/' }
       ]
     };
@@ -149,32 +152,14 @@ export default function Roadmap({ filters, missingSkills, analyzed }) {
     }));
   };
 
-  const [modules, setModules] = useState([]);
   const [expandedWeek, setExpandedWeek] = useState(1);
-  const [checkedTasks, setCheckedTasks] = useState(() => {
-    const saved = localStorage.getItem(`skilllens_checkedTasks_${filters.role}`);
-    return saved ? JSON.parse(saved) : {};
-  });
+  // Progress is stored per skill, so it follows the skill when the plan is reordered.
+  const [checkedTasks, setCheckedTasks] = useStoredState('skilllens_tasks', {});
+  const modules = getWeeklyModules();
 
-  // Re-generate roadmap when filters or missingSkills change
-  useEffect(() => {
-    const mods = getWeeklyModules();
-    setModules(mods);
-    setExpandedWeek(1);
-  }, [filters.role, missingSkills, analyzed]);
-
-  // Sync checklist progress to LocalStorage
-  useEffect(() => {
-    localStorage.setItem(`skilllens_checkedTasks_${filters.role}`, JSON.stringify(checkedTasks));
-  }, [checkedTasks, filters.role]);
-
-  // Handle task check/uncheck
-  const toggleTask = (weekId, taskIndex) => {
-    const key = `${weekId}-${taskIndex}`;
-    setCheckedTasks(prev => ({
-      ...prev,
-      [key]: !prev[key]
-    }));
+  const toggleTask = (skill, taskIndex) => {
+    const key = `${skill}-${taskIndex}`;
+    setCheckedTasks(prev => ({ ...prev, [key]: !prev[key] }));
   };
 
   // Compute stats
@@ -182,17 +167,12 @@ export default function Roadmap({ filters, missingSkills, analyzed }) {
     return modules.reduce((sum, mod) => sum + mod.tasks.length, 0);
   };
 
-  const getCompletedTasksCount = () => {
-    return Object.values(checkedTasks).filter(Boolean).length;
-  };
+  const getCompletedTasksCount = () =>
+    modules.reduce((sum, mod) => sum + mod.tasks.filter((_, i) => checkedTasks[`${mod.skill}-${i}`]).length, 0);
 
   const getWeekCompletionPercentage = (mod) => {
-    const weekTasks = mod.tasks;
-    let completed = 0;
-    weekTasks.forEach((_, idx) => {
-      if (checkedTasks[`${mod.week}-${idx}`]) completed++;
-    });
-    return Math.round((completed / weekTasks.length) * 100);
+    const completed = mod.tasks.filter((_, i) => checkedTasks[`${mod.skill}-${i}`]).length;
+    return Math.round((completed / mod.tasks.length) * 100);
   };
 
   const totalTasks = getTotalTasksCount();
@@ -203,7 +183,7 @@ export default function Roadmap({ filters, missingSkills, analyzed }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
       
       {/* Top Banner and Status Tracker */}
-      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1.2fr', gap: '2rem' }}>
+      <div className="split" style={{ display: 'grid', gridTemplateColumns: '2fr 1.2fr', gap: '2rem' }}>
         
         <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', justifyContent: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
@@ -211,20 +191,20 @@ export default function Roadmap({ filters, missingSkills, analyzed }) {
             <h3>
               {analyzed 
                 ? 'Your Personalized Learning Path' 
-                : 'Default Industry-Standard roadmap'}
+                : 'Starter roadmap'}
             </h3>
           </div>
           
           <p style={{ fontSize: '0.9rem' }}>
             {analyzed 
-              ? `SkillLens parsed your resume gaps and structured a ${modules.length}-week learning path to maximize your compatibility against hiring trends.` 
-              : 'Analyze your resume first to filter out skills you already possess and focus exclusively on what companies expect in job descriptions.'}
+              ? `A ${modules.length}-week plan covering the skills your resume does not mention yet.` 
+              : 'A general starting plan. Analyze your resume to focus on the skills you are missing.'}
           </p>
 
           {!analyzed && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(245, 158, 11, 0.05)', border: '1px solid rgba(245, 158, 11, 0.15)', padding: '0.6rem 0.85rem', borderRadius: '8px', fontSize: '0.8rem', color: 'var(--warning)', marginTop: '0.25rem' }}>
               <Info size={16} style={{ flexShrink: 0 }} />
-              <span>We recommend uploading your resume in the **Resume Analyzer** tab to create a custom path.</span>
+              <span>We recommend uploading your resume in the Resume Analyzer tab to create a custom path.</span>
             </div>
           )}
         </div>
@@ -259,7 +239,7 @@ export default function Roadmap({ filters, missingSkills, analyzed }) {
             </span>
             {overallPercentage === 100 && (
               <span className="badge badge-success" style={{ display: 'inline-flex', gap: '0.25rem', alignItems: 'center' }}>
-                <Award size={10} /> Certified Ready
+                <Award size={10} /> All tasks done
               </span>
             )}
           </div>
@@ -345,11 +325,11 @@ export default function Roadmap({ filters, missingSkills, analyzed }) {
                     </span>
 
                     {mod.tasks.map((task, idx) => {
-                      const isChecked = !!checkedTasks[`${mod.week}-${idx}`];
+                      const isChecked = !!checkedTasks[`${mod.skill}-${idx}`];
                       return (
                         <div 
                           key={idx} 
-                          onClick={() => toggleTask(mod.week, idx)}
+                          onClick={() => toggleTask(mod.skill, idx)}
                           style={{ 
                             display: 'flex', 
                             gap: '0.85rem', 

@@ -1,19 +1,81 @@
-version: '3.8'
+x-server: &server
+  build: ./server
+  restart: unless-stopped
+  environment:
+    NODE_ENV: production
+    PGHOST: db
+    PGUSER: skilllens
+    PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    PGDATABASE: skilllens
+    REDIS_URL: redis://redis:6379
+    TRUST_PROXY: "1"
+    ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+    GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.8-flash}
+    GREENHOUSE_BOARDS: ${GREENHOUSE_BOARDS:-vercel,figma,gitlab,stripe,databricks,okta,grafanalabs,coinbase,reddit}
 
 services:
   db:
-    image: postgres:15-alpine
-    container_name: skilllens-postgres
-    restart: always
+    image: postgres:16-alpine
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: skilllens
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: skilllens
-    ports:
-      - "5435:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - pgdata16:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U skilllens -d skilllens"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+
+  migrate:
+    <<: *server
+    restart: "no"
+    command: ["node", "src/migrate.js"]
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    <<: *server
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:5000/readyz"]
+      interval: 10s
+      retries: 5
+
+  worker:
+    <<: *server
+    command: ["node", "src/worker.js"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  web:
+    build:
+      context: .
+      args:
+        VITE_OPERATOR_NAME: ${OPERATOR_NAME:-}
+        VITE_PRIVACY_CONTACT: ${PRIVACY_CONTACT:-}
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    depends_on:
+      api: { condition: service_healthy }
 
 volumes:
-  pgdata:
-    driver: local
+  pgdata16:
+  redisdata:

@@ -1,62 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { HelpCircle, ChevronDown, ChevronUp, CheckCircle, Award } from 'lucide-react';
+import { useApi } from '../api';
+import { Loading, ErrorState, Empty } from './States';
 
 export default function InterviewPrep({ filters }) {
-  const [questions, setQuestions] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const { data: questions, error, loading, retry } = useApi(`/questions?role=${filters.role}`);
   const [expandedIndex, setExpandedIndex] = useState(null);
-
-  useEffect(() => {
-    let active = true;
-    setLoading(true);
-
-    const url = `http://localhost:5000/api/questions?role=${filters.role}`;
-    fetch(url)
-      .then(res => {
-        if (!res.ok) throw new Error();
-        return res.json();
-      })
-      .then(json => {
-        if (active) {
-          setQuestions(json);
-          setLoading(false);
-        }
-      })
-      .catch(err => {
-        console.error('[INTERVIEW PREP] Failed to fetch questions:', err.message);
-        if (active) {
-          setQuestions([]);
-          setLoading(false);
-        }
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [filters]);
 
   const toggleQuestion = (index) => {
     setExpandedIndex(expandedIndex === index ? null : index);
   };
 
-  if (loading || !questions) {
-    return (
-      <div className="glass-card animate-fade-in" style={{ padding: '4rem 2rem', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '1rem', textAlign: 'center' }}>
-        <div className="spinner" />
-        <h3 style={{ fontSize: '1.25rem', color: '#ffffff' }}>Loading interview questions...</h3>
-      </div>
-    );
-  }
-
-  if (questions.length === 0) {
-    return (
-      <div className="glass-card animate-fade-in" style={{ padding: '4rem 2rem', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '1rem', textAlign: 'center' }}>
-        <HelpCircle size={48} style={{ color: 'var(--text-muted)' }} />
-        <h3 style={{ fontSize: '1.25rem', color: '#ffffff' }}>No Questions Found</h3>
-        <p style={{ fontSize: '0.85rem' }}>No interview questions are loaded for this role yet.</p>
-      </div>
-    );
-  }
+  if (error) return <ErrorState message={error} onRetry={retry} />;
+  if (loading) return <Loading label="Loading interview questions…" />;
+  if (questions.length === 0) return <Empty title="No questions yet">No questions are loaded for this role.</Empty>;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
@@ -66,14 +23,14 @@ export default function InterviewPrep({ filters }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
           <HelpCircle size={20} className="text-gradient" />
           <div>
-            <h3 style={{ fontSize: '1.1rem' }}>Hiring Question Bank</h3>
-            <p style={{ fontSize: '0.8rem' }}>Recurring interview topics extracted directly from requirements in analyzed job advertisements.</p>
+            <h3 style={{ fontSize: '1.1rem' }}>Question bank</h3>
+            <p style={{ fontSize: '0.8rem' }}>Curated practice questions for this role.</p>
           </div>
         </div>
         <span className="badge badge-primary">{filters.role} Questions</span>
       </div>
  
-      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '2rem' }}>
+      <div className="split" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '2rem' }}>
         
         {/* Left Column: Expandable Questions Accordion */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
@@ -130,14 +87,14 @@ export default function InterviewPrep({ filters }) {
                     gap: '0.75rem'
                   }}>
                     <span style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--success)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                      Suggested Market-Aligned Answer
+                      Suggested answer
                     </span>
                     <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
                       {item.a}
                     </p>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', background: 'rgba(99,102,241,0.04)', border: '1px solid rgba(99,102,241,0.08)', padding: '0.5rem 0.75rem', borderRadius: '6px', fontSize: '0.75rem', color: 'var(--text-primary)', marginTop: '0.5rem' }}>
                       <CheckCircle size={12} style={{ color: 'var(--primary)' }} />
-                      <span>💡 Highlight key technical terms in bold during your verbal response.</span>
+                      <span>💡 Say it in your own words and add an example from your work.</span>
                     </div>
                   </div>
                 )}
@@ -158,7 +115,7 @@ export default function InterviewPrep({ filters }) {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem', fontSize: '0.85rem' }}>
               <div style={{ display: 'flex', gap: '0.5rem' }}>
                 <span style={{ color: 'var(--success)', fontWeight: '700' }}>1.</span>
-                <p><strong>Database indexing:</strong> Be prepared to explain B-Trees and execution diagnostics using `EXPLAIN ANALYZE` (highly expected in 68% of backend roles).</p>
+                <p><strong>Database indexing:</strong> Be prepared to explain B-Trees and execution diagnostics using `EXPLAIN ANALYZE`.</p>
               </div>
 
               <div style={{ display: 'flex', gap: '0.5rem' }}>
@@ -168,7 +125,7 @@ export default function InterviewPrep({ filters }) {
 
               <div style={{ display: 'flex', gap: '0.5rem' }}>
                 <span style={{ color: 'var(--success)', fontWeight: '700' }}>3.</span>
-                <p><strong>Event Processing:</strong> Explain offset checkpoints and why Kafka partitions scale consumers (asked in 52% of JDs).</p>
+                <p><strong>Event Processing:</strong> Explain offset checkpoints and why Kafka partitions scale consumers.</p>
               </div>
             </div>
           </div>
